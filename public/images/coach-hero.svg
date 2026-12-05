@@ -1,0 +1,11 @@
+<svg width="600" height="600" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration coaching de vie à Abidjan">
+  <rect width="600" height="600" rx="32" fill="#F1ECE4" />
+  <circle cx="300" cy="240" r="110" fill="#3A5A40" fill-opacity="0.15" />
+  <circle cx="300" cy="210" r="56" fill="#3A5A40" />
+  <path d="M195 395C195 337.01 242.01 290 300 290C357.99 290 405 337.01 405 395V420H195V395Z" fill="#3A5A40" />
+  <circle cx="445" cy="145" r="28" fill="#C86D51" fill-opacity="0.85" />
+  <rect x="130" y="455" width="340" height="44" rx="22" fill="#FAF8F5" />
+  <text x="300" y="483" text-anchor="middle" fill="#2B2D2F" font-family="sans-serif" font-size="18" font-weight="600">
+    Photo de la coach (à remplacer)
+  </text>
+</svg>
