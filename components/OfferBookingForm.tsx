@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Send } from "lucide-react";
+import { CalendarCheck2, Send } from "lucide-react";
 import { GlassIcon } from "@/components/GlassIcon";
 import {
   OFFERS_CONFIG,
@@ -12,7 +12,13 @@ import {
 
 type FieldErrors = Partial<Record<keyof OfferBookingValues, string>>;
 
-export function OfferBookingForm({ offerType }: { offerType: OfferType }) {
+export function OfferBookingForm({
+  offerType,
+  selectedSlot,
+}: {
+  offerType: OfferType;
+  selectedSlot?: string | null;
+}) {
   const offer = OFFERS_CONFIG[offerType];
 
   const [form, setForm] = useState<OfferBookingValues>({
@@ -23,6 +29,7 @@ export function OfferBookingForm({ offerType }: { offerType: OfferType }) {
     primaryAnswer: offer.primaryOptions[0],
     secondaryAnswer: offer.secondaryOptions[0],
     message: "",
+    scheduledSlot: "",
     website: "",
   });
 
@@ -37,7 +44,12 @@ export function OfferBookingForm({ offerType }: { offerType: OfferType }) {
     setFeedback("");
     setFieldErrors({});
 
-    const parsed = offerBookingSchema.safeParse(form);
+    const payload = {
+      ...form,
+      scheduledSlot: selectedSlot || "",
+    };
+
+    const parsed = offerBookingSchema.safeParse(payload);
     if (!parsed.success) {
       const flattened = parsed.error.flatten().fieldErrors;
       setFieldErrors({
@@ -85,6 +97,7 @@ export function OfferBookingForm({ offerType }: { offerType: OfferType }) {
         primaryAnswer: offer.primaryOptions[0],
         secondaryAnswer: offer.secondaryOptions[0],
         message: "",
+        scheduledSlot: "",
         website: "",
       });
     } catch {
@@ -112,6 +125,13 @@ export function OfferBookingForm({ offerType }: { offerType: OfferType }) {
         Formulaire spécifique · {offer.name}
       </h2>
       <p className="mt-1.5 text-sm text-white/85">{offer.subtitle}</p>
+
+      {selectedSlot && (
+        <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#4a53ff]/50 bg-[#4a53ff]/20 px-4 py-3 text-xs font-medium text-white sm:text-sm">
+          <CalendarCheck2 className="h-4 w-4 shrink-0 text-[#8f95ff]" />
+          <span>Créneau sélectionné : {selectedSlot}</span>
+        </div>
+      )}
 
       <div className="mt-6 space-y-5">
         {/* Honeypot */}
@@ -273,7 +293,7 @@ export function OfferBookingForm({ offerType }: { offerType: OfferType }) {
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
             placeholder={offer.messagePlaceholder}
-            className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-base text-white placeholder:text-white/55 outline-none focus:border-[#4a53ff]"
+            className="w-full resize-none rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-base text-white placeholder:text-white/55 outline-none focus:border-[#4a53ff]"
           />
           {fieldErrors.message && (
             <p

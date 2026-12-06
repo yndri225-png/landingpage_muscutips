@@ -84,6 +84,7 @@ export async function POST(request: Request) {
         primaryAnswer: data.primaryAnswer,
         secondaryQuestion: offer.secondaryQuestionLabel,
         secondaryAnswer: data.secondaryAnswer,
+        scheduledSlot: data.scheduledSlot || undefined,
         message: data.message,
       });
     } catch {
@@ -110,6 +111,10 @@ export async function POST(request: Request) {
         { label: "Nom", value: data.nom },
         { label: "E-mail", value: data.email },
         { label: "Pays", value: data.pays },
+        {
+          label: "Date et heure choisies",
+          value: data.scheduledSlot || "Non précisé",
+        },
         { label: offer.primaryQuestionLabel, value: data.primaryAnswer },
         { label: offer.secondaryQuestionLabel, value: data.secondaryAnswer },
       ],

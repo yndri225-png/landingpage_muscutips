@@ -215,6 +215,17 @@ a[class*="rounded-full"]:active {
   transform: scale(0.94);
 }
 
+/* Empêche le navigateur de colorer les champs en blanc/gris lors de l'auto-remplissage */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px #141418 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .btn-chic-shimmer::after {
   content: "";
   position: absolute;

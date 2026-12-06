@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import { Calendar } from "lucide-react";
-import { ContactForm } from "@/components/ContactForm";
-import { BookingCalendar } from "@/components/BookingCalendar";
-import { Reveal } from "@/components/Reveal";
-import { GlassIcon } from "@/components/GlassIcon";
+import { BookingSection } from "@/components/BookingSection";
 import { PageBackground } from "@/components/PageBackground";
 
 export const metadata: Metadata = {
@@ -31,37 +27,13 @@ export default function ReserverPage() {
             Réservez votre appel découverte
           </h1>
           <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">
-            Remplissez le formulaire ci-dessous ou choisissez directement un
-            créneau dans l&apos;agenda adapté à votre fuseau horaire.
+            Remplissez le formulaire ci-dessous et choisissez directement votre
+            date et votre heure dans l&apos;agenda adapté à votre fuseau
+            horaire.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <Reveal delay={60}>
-            <ContactForm />
-          </Reveal>
-
-          <Reveal delay={140}>
-            <div className="flex h-full flex-col rounded-3xl border border-white/15 bg-black/70 p-6 backdrop-blur-xl transition-all duration-300 hover:border-white/30 sm:p-8">
-              <div className="flex items-center gap-3">
-                <GlassIcon size="md">
-                  <Calendar className="h-5 w-5 text-[#8f95ff]" />
-                </GlassIcon>
-                <div>
-                  <h2 className="text-2xl font-semibold tracking-tight text-white">
-                    Choisir un créneau
-                  </h2>
-                </div>
-              </div>
-              <p className="mt-2 text-sm text-white/85">
-                Les horaires s&apos;ajustent automatiquement selon votre lieu
-                (Abidjan, France, Canada ou votre fuseau local).
-              </p>
-
-              <BookingCalendar bookingUrl={bookingUrl} />
-            </div>
-          </Reveal>
-        </div>
+        <BookingSection bookingUrl={bookingUrl} />
       </div>
     </main>
   );

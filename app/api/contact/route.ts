@@ -58,7 +58,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { nom, email, pays, offre, message, website } = parsed.data;
+    const { nom, email, pays, offre, message, scheduledSlot, website } =
+      parsed.data;
 
     // 2. Vérification du champ honeypot anti-spam
     if (website && website.trim().length > 0) {
@@ -78,6 +79,10 @@ export async function POST(request: Request) {
         { label: "E-mail", value: email },
         { label: "Pays", value: pays },
         { label: "Accompagnement", value: offre },
+        {
+          label: "Date et heure choisies",
+          value: scheduledSlot || "Non précisé",
+        },
       ],
       message,
     });

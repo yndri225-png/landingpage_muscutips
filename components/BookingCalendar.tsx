@@ -14,6 +14,7 @@ import { GlassIcon } from "@/components/GlassIcon";
 
 interface BookingCalendarProps {
   bookingUrl?: string;
+  onSlotSelect?: (slotLabel: string | null) => void;
 }
 
 interface LocationPreset {
@@ -73,7 +74,10 @@ function formatLocalSlot(
 
 const emptySubscribe = () => () => {};
 
-export function BookingCalendar({ bookingUrl }: BookingCalendarProps) {
+export function BookingCalendar({
+  bookingUrl,
+  onSlotSelect,
+}: BookingCalendarProps) {
   const isClient = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -233,6 +237,7 @@ export function BookingCalendar({ bookingUrl }: BookingCalendarProps) {
               setSelectedPresetId("auto");
               setSelectedSlot(null);
               setConfirmed(false);
+              onSlotSelect?.(null);
             }}
             className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
               selectedPresetId === "auto"
@@ -250,6 +255,7 @@ export function BookingCalendar({ bookingUrl }: BookingCalendarProps) {
                 setSelectedPresetId(preset.id);
                 setSelectedSlot(null);
                 setConfirmed(false);
+                onSlotSelect?.(null);
               }}
               className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                 selectedPresetId === preset.id
@@ -318,6 +324,7 @@ export function BookingCalendar({ bookingUrl }: BookingCalendarProps) {
                   setPickedDay(cell.day);
                   setSelectedSlot(null);
                   setConfirmed(false);
+                  onSlotSelect?.(null);
                 }}
                 className={`h-9 rounded-xl text-sm font-medium transition-all ${
                   disabled
@@ -353,6 +360,11 @@ export function BookingCalendar({ bookingUrl }: BookingCalendarProps) {
                 onClick={() => {
                   setSelectedSlot(slot.local);
                   setConfirmed(false);
+                  if (selectedDay && monthTitle) {
+                    onSlotSelect?.(
+                      `${selectedDay} ${monthTitle} à ${slot.local} (${activeLocation.timeZone} · ${activeLocation.modeLabel})`
+                    );
+                  }
                 }}
                 className={`rounded-xl border px-3 py-2.5 text-center text-sm font-medium transition-all ${
                   active
@@ -386,7 +398,14 @@ export function BookingCalendar({ bookingUrl }: BookingCalendarProps) {
         <button
           type="button"
           disabled={!selectedSlot}
-          onClick={() => setConfirmed(true)}
+          onClick={() => {
+            setConfirmed(true);
+            if (selectedDay && selectedSlot && monthTitle) {
+              onSlotSelect?.(
+                `${selectedDay} ${monthTitle} à ${selectedSlot} (${activeLocation.timeZone} · ${activeLocation.modeLabel})`
+              );
+            }
+          }}
           className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/12 px-6 py-3.5 text-xs font-semibold tracking-[0.08em] text-white uppercase backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4a53ff] disabled:cursor-not-allowed disabled:opacity-45"
         >
           <CalendarIcon className="h-4 w-4" />

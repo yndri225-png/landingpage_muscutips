@@ -18,8 +18,12 @@ CREATE TABLE IF NOT EXISTS public.bookings (
   primary_answer TEXT NOT NULL,
   secondary_question TEXT NOT NULL,
   secondary_answer TEXT NOT NULL,
+  scheduled_slot TEXT,
   message TEXT NOT NULL
 );
+
+-- Si la table existe déjà, exécutez aussi :
+ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS scheduled_slot TEXT;
 
 -- 1. Activer Row Level Security (RLS) sur la table
 ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;

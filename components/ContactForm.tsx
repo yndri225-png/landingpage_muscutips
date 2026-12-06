@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Send } from "lucide-react";
+import { CalendarCheck2, Send } from "lucide-react";
 import { GlassIcon } from "@/components/GlassIcon";
 import { contactSchema, type ContactFormValues } from "@/lib/contact-schema";
 
@@ -13,10 +13,15 @@ const INITIAL_STATE: ContactFormValues = {
   pays: "Côte d'Ivoire",
   offre: "Appel découverte offert (20 min)",
   message: "",
+  scheduledSlot: "",
   website: "", // Champ honeypot (doit toujours rester vide pour un visiteur humain)
 };
 
-export function ContactForm() {
+export function ContactForm({
+  selectedSlot,
+}: {
+  selectedSlot?: string | null;
+}) {
   const [form, setForm] = useState<ContactFormValues>(INITIAL_STATE);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<
@@ -30,7 +35,10 @@ export function ContactForm() {
     setFieldErrors({});
 
     // 1. Validation côté client avec Zod avant tout appel réseau
-    const parsed = contactSchema.safeParse(form);
+    const parsed = contactSchema.safeParse({
+      ...form,
+      scheduledSlot: selectedSlot || "",
+    });
     if (!parsed.success) {
       const flattened = parsed.error.flatten().fieldErrors;
       setFieldErrors({
@@ -97,6 +105,13 @@ export function ContactForm() {
         Décrivez brièvement votre situation afin de préparer au mieux notre
         premier échange.
       </p>
+
+      {selectedSlot && (
+        <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#4a53ff]/50 bg-[#4a53ff]/20 px-4 py-3 text-xs font-medium text-white sm:text-sm">
+          <CalendarCheck2 className="h-4 w-4 shrink-0 text-[#8f95ff]" />
+          <span>Créneau sélectionné : {selectedSlot}</span>
+        </div>
+      )}
 
       <div className="mt-6 space-y-5">
         {/* Champ honeypot anti-spam : invisible pour l'utilisateur humain */}
@@ -232,7 +247,7 @@ export function ContactForm() {
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
             placeholder="Parlez-moi de ce que vous souhaitez faire évoluer en ce moment..."
-            className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-base text-white placeholder:text-white/55 outline-none focus:border-[#4a53ff]"
+            className="w-full resize-none rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-base text-white placeholder:text-white/55 outline-none focus:border-[#4a53ff]"
           />
           {fieldErrors.message && (
             <p id="message-error" className="mt-1.5 text-xs font-medium text-red-300">
