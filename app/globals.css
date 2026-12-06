@@ -183,10 +183,64 @@
   animation: sport-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes sport-kenburns {
+  0% {
+    transform: scale(1.02) translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: scale(1.12) translate3d(-1.5%, -1%, 0px);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0px, 0px, 0px);
+  }
+}
+
+.animate-sport-kenburns {
+  animation: sport-kenburns 14s ease-in-out infinite;
+}
+
+/* Effet survol et clic bien visible sur tous les boutons et liens pilules */
+button:not(:disabled),
+a[class*="rounded-full"] {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+button:not(:disabled):hover,
+a[class*="rounded-full"]:hover {
+  box-shadow: 0 0 24px rgba(74, 83, 255, 0.45);
+}
+
+button:not(:disabled):active,
+a[class*="rounded-full"]:active {
+  transform: scale(0.94);
+}
+
+.btn-chic-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.24),
+    transparent
+  );
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-chic-shimmer:hover::after {
+  transform: translateX(100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sport-float,
   .animate-sport-pulse,
-  .animate-sport-enter {
+  .animate-sport-enter,
+  .animate-sport-kenburns {
     animation: none !important;
+  }
+  .btn-chic-shimmer::after {
+    display: none;
   }
 }

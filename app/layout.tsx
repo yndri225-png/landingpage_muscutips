@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -78,11 +79,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Aller au contenu principal
         </a>
-        <Header />
-        <div id="main-content" className="flex-1">
-          {children}
-        </div>
-        <Footer />
+        <MotionProvider>
+          <Header />
+          <div id="main-content" className="flex-1">
+            {children}
+          </div>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

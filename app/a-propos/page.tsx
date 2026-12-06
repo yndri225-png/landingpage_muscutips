@@ -5,6 +5,7 @@ import { ArrowRight, Award, Globe2, MapPin } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { GlassIcon } from "@/components/GlassIcon";
 import { PageBackground } from "@/components/PageBackground";
+import { SpotlightCard } from "@/components/SpotlightCard";
 
 export const metadata: Metadata = {
   title: "À propos — Awa, Coach de vie certifiée",
@@ -24,13 +25,13 @@ export default function AProposPage() {
         <div className="animate-sport-enter mx-auto max-w-3xl rounded-3xl border border-white/15 bg-black/70 p-6 backdrop-blur-xl sm:p-10">
           {/* Petite photo de la coach dans la brève section de présentation */}
           <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-white/10 shadow-lg sm:h-28 sm:w-28">
+            <div className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-white/10 shadow-lg transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28">
               <Image
                 src="/images/bg-apropos.jpg"
                 alt="Portrait d'Awa, coach de vie certifiée à Abidjan"
                 fill
                 sizes="112px"
-                className="object-cover object-top"
+                className="animate-sport-float object-cover object-top transition-transform duration-500 group-hover:scale-110"
               />
             </div>
 
@@ -79,7 +80,7 @@ export default function AProposPage() {
         {/* Repères & Certifications */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           <Reveal delay={0}>
-            <div className="group h-full rounded-3xl border border-white/15 bg-black/70 p-6 backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1.5 sm:p-8">
+            <SpotlightCard className="group h-full p-6 sm:p-8">
               <GlassIcon size="lg" className="group-hover:scale-110">
                 <Award className="h-6 w-6" />
               </GlassIcon>
@@ -90,11 +91,11 @@ export default function AProposPage() {
                 Formation reconnue en coaching professionnel et personnel,
                 supervision régulière et déontologie stricte.
               </p>
-            </div>
+            </SpotlightCard>
           </Reveal>
 
           <Reveal delay={90}>
-            <div className="group h-full rounded-3xl border border-white/15 bg-black/70 p-6 backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1.5 sm:p-8">
+            <SpotlightCard className="group h-full p-6 sm:p-8">
               <GlassIcon size="lg" className="group-hover:scale-110">
                 <MapPin className="h-6 w-6" />
               </GlassIcon>
@@ -105,11 +106,11 @@ export default function AProposPage() {
                 Séances individuelles dans un cadre calme et confidentiel à
                 Abidjan pour un travail en profondeur.
               </p>
-            </div>
+            </SpotlightCard>
           </Reveal>
 
           <Reveal delay={180}>
-            <div className="group h-full rounded-3xl border border-white/15 bg-black/70 p-6 backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1.5 sm:p-8">
+            <SpotlightCard className="group h-full p-6 sm:p-8">
               <GlassIcon size="lg" className="group-hover:scale-110">
                 <Globe2 className="h-6 w-6" />
               </GlassIcon>
@@ -120,7 +121,7 @@ export default function AProposPage() {
                 Créneaux flexibles adaptés aux fuseaux horaires de la Côte
                 d&apos;Ivoire, de la France et du Canada.
               </p>
-            </div>
+            </SpotlightCard>
           </Reveal>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { GlassIcon } from "@/components/GlassIcon";
 import { PageBackground } from "@/components/PageBackground";
+import { SpotlightCard } from "@/components/SpotlightCard";
 
 export const metadata: Metadata = {
   title: "Accompagnements & Tarifs",
@@ -86,13 +87,12 @@ export default function AccompagnementsPage() {
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {OFFERS.map((offer, idx) => (
             <Reveal key={offer.name} delay={idx * 90}>
-              <div
-                className={`flex h-full flex-col justify-between rounded-3xl border bg-black/70 p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 sm:p-8 ${
-                  offer.featured
-                    ? "border-[#4a53ff]"
-                    : "border-white/15 hover:border-white/35"
+              <SpotlightCard
+                className={`h-full p-6 sm:p-8 ${
+                  offer.featured ? "border-[#4a53ff]" : ""
                 }`}
               >
+                <div className="flex h-full flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold tracking-[0.08em] text-white/85 uppercase">
@@ -139,7 +139,7 @@ export default function AccompagnementsPage() {
 
                 <Link
                   href={`/reserver/${offer.slug}`}
-                  className={`group mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full py-3 pr-3 pl-6 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 ${
+                  className={`btn-chic-shimmer group relative mt-8 inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-full py-3 pr-3 pl-6 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 ${
                     offer.featured
                       ? "bg-[#4a53ff] text-white hover:bg-[#3b44e0]"
                       : "border border-white/25 bg-white/10 text-white hover:bg-white hover:text-black"
@@ -153,7 +153,8 @@ export default function AccompagnementsPage() {
                     <ArrowRight className="h-4 w-4" />
                   </GlassIcon>
                 </Link>
-              </div>
+                </div>
+              </SpotlightCard>
             </Reveal>
           ))}
         </div>

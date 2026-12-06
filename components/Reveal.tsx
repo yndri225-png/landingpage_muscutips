@@ -1,54 +1,35 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface RevealProps {
   children: ReactNode;
   className?: string;
-  /** Délai en millisecondes pour créer un effet cascade dynamique (ex: 0, 100, 200) */
+  /** Délai en millisecondes pour créer une cascade fluide entre cartes */
   delay?: number;
 }
 
 /**
- * Composant d'animation à l'apparition (scroll reveal) au rythme sportif :
- * rapide, net (cubic-bezier dynamique) et respectueux de prefers-reduced-motion.
+ * Révélation au défilement bien visible propulsée par Framer Motion :
+ * physique ressort (spring) nette et dynamique au rythme sportif.
  */
 export function Reveal({ children, className, delay = 0 }: RevealProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.unobserve(element);
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={cn(
-        "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-        visible
-          ? "translate-y-0 scale-100 opacity-100"
-          : "translate-y-6 scale-[0.98] opacity-0 motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:opacity-100",
-        className
-      )}
+    <motion.div
+      initial={{ opacity: 0, y: 40, scale: 0.95 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{
+        type: "spring",
+        stiffness: 120,
+        damping: 18,
+        delay: delay / 1000,
+      }}
+      className={cn("h-full", className)}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }

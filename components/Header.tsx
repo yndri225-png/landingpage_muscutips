@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { motion } from "framer-motion";
 import { GlassIcon } from "@/components/GlassIcon";
 
 const NAV_LINKS = [
@@ -60,8 +61,15 @@ export function Header() {
                   key={link.href}
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
-                  className="group relative inline-flex h-6 items-center overflow-hidden whitespace-nowrap text-sm font-medium tracking-[0.06em] uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8f95ff]"
+                  className="group relative inline-flex h-8 items-center overflow-hidden whitespace-nowrap rounded-full px-3 text-sm font-medium tracking-[0.06em] uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8f95ff]"
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                      className="absolute inset-0 -z-10 rounded-full border border-white/20 bg-white/12 backdrop-blur-md"
+                    />
+                  )}
                   <span
                     className={`inline-block whitespace-nowrap transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full ${
                       isActive ? "font-semibold text-[#8f95ff]" : "text-white/90"
@@ -71,7 +79,7 @@ export function Header() {
                   </span>
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 inline-flex items-center whitespace-nowrap font-semibold text-[#8f95ff] translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0"
+                    className="absolute inset-0 inline-flex items-center justify-center whitespace-nowrap font-semibold text-[#8f95ff] translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0"
                   >
                     {link.label}
                   </span>

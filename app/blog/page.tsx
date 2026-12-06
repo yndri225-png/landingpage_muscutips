@@ -5,6 +5,7 @@ import { getAllPosts } from "@/lib/blog";
 import { Reveal } from "@/components/Reveal";
 import { GlassIcon } from "@/components/GlassIcon";
 import { PageBackground } from "@/components/PageBackground";
+import { SpotlightCard } from "@/components/SpotlightCard";
 
 export const metadata: Metadata = {
   title: "Blog — Conseils en coaching de vie",
@@ -39,7 +40,8 @@ export default function BlogPage() {
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           {posts.map((post, idx) => (
             <Reveal key={post.slug} delay={idx * 90}>
-              <article className="group flex h-full flex-col justify-between rounded-3xl border border-white/15 bg-black/70 p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-white/35 sm:p-8">
+              <SpotlightCard className="group h-full p-6 sm:p-8">
+                <article className="flex h-full flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between text-xs font-semibold tracking-[0.08em] text-white/85 uppercase">
                     <span>{post.category}</span>
@@ -75,7 +77,8 @@ export default function BlogPage() {
                     </GlassIcon>
                   </Link>
                 </div>
-              </article>
+                </article>
+              </SpotlightCard>
             </Reveal>
           ))}
         </div>

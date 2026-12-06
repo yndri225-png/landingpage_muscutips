@@ -11,6 +11,7 @@ import { Hero } from "@/components/Hero";
 import { Reveal } from "@/components/Reveal";
 import { GlassIcon } from "@/components/GlassIcon";
 import { PageBackground } from "@/components/PageBackground";
+import { SpotlightCard } from "@/components/SpotlightCard";
 
 export const metadata: Metadata = {
   title: "Accueil — Coach de vie certifiée à Abidjan & en visio",
@@ -115,7 +116,7 @@ export default function Home() {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delay={idx * 90}>
-                  <div className="group h-full rounded-3xl border border-white/15 bg-black/70 p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-white/30 sm:p-8">
+                  <SpotlightCard className="group h-full p-6 sm:p-8">
                     <GlassIcon
                       size="lg"
                       className="group-hover:scale-110 group-hover:bg-white/20"
@@ -128,7 +129,7 @@ export default function Home() {
                     <p className="mt-2.5 text-base leading-relaxed text-white/85">
                       {item.description}
                     </p>
-                  </div>
+                  </SpotlightCard>
                 </Reveal>
               );
             })}
@@ -161,43 +162,43 @@ export default function Home() {
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
             {OFFERS_PREVIEW.map((offer, idx) => (
               <Reveal key={offer.name} delay={idx * 90}>
-                <div
-                  className={`flex h-full flex-col justify-between rounded-3xl border bg-black/70 p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 sm:p-8 ${
-                    offer.featured
-                      ? "border-[#4a53ff]"
-                      : "border-white/15 hover:border-white/35"
+                <SpotlightCard
+                  className={`h-full p-6 sm:p-8 ${
+                    offer.featured ? "border-[#4a53ff]" : ""
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xl font-bold text-white">
-                        {offer.name}
-                      </h3>
-                      {offer.featured && (
-                        <span className="rounded-full bg-[#4a53ff] px-3 py-1 text-[11px] font-semibold tracking-wider text-white uppercase">
-                          Populaire
-                        </span>
-                      )}
+                  <div className="flex h-full flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-xl font-bold text-white">
+                          {offer.name}
+                        </h3>
+                        {offer.featured && (
+                          <span className="rounded-full bg-[#4a53ff] px-3 py-1 text-[11px] font-semibold tracking-wider text-white uppercase">
+                            Populaire
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-4 text-2xl font-semibold tracking-tight text-white">
+                        {offer.price}
+                      </p>
+                      <p className="mt-3 text-base leading-relaxed text-white/85">
+                        {offer.summary}
+                      </p>
                     </div>
-                    <p className="mt-4 text-2xl font-semibold tracking-tight text-white">
-                      {offer.price}
-                    </p>
-                    <p className="mt-3 text-base leading-relaxed text-white/85">
-                      {offer.summary}
-                    </p>
-                  </div>
 
-                  <Link
-                    href={`/reserver/${offer.slug}`}
-                    className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-6 py-3.5 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 ${
-                      offer.featured
-                        ? "bg-[#4a53ff] text-white hover:bg-[#3b44e0]"
-                        : "border border-white/25 bg-white/10 text-white hover:bg-white hover:text-black"
-                    }`}
-                  >
-                    Choisir ce format
-                  </Link>
-                </div>
+                    <Link
+                      href={`/reserver/${offer.slug}`}
+                      className={`btn-chic-shimmer relative mt-8 inline-flex w-full items-center justify-center overflow-hidden rounded-full px-6 py-3.5 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 ${
+                        offer.featured
+                          ? "bg-[#4a53ff] text-white hover:bg-[#3b44e0]"
+                          : "border border-white/25 bg-white/10 text-white hover:bg-white hover:text-black"
+                      }`}
+                    >
+                      Choisir ce format
+                    </Link>
+                  </div>
+                </SpotlightCard>
               </Reveal>
             ))}
           </div>
@@ -221,24 +222,26 @@ export default function Home() {
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
             {TESTIMONIALS.map((item, idx) => (
               <Reveal key={item.author} delay={idx * 90}>
-                <figure className="flex h-full flex-col justify-between rounded-3xl border border-white/15 bg-black/70 p-6 backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1.5 sm:p-8">
-                  <blockquote className="text-base leading-relaxed text-white/90">
-                    « {item.quote} »
-                  </blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3 text-sm">
-                    <GlassIcon size="sm">
-                      <CheckCircle2 className="h-4 w-4 text-[#8f95ff]" />
-                    </GlassIcon>
-                    <div>
-                      <span className="font-semibold text-white">
-                        {item.author}
-                      </span>
-                      <span className="block text-xs text-white/85">
-                        {item.location}
-                      </span>
-                    </div>
-                  </figcaption>
-                </figure>
+                <SpotlightCard className="h-full p-6 sm:p-8">
+                  <figure className="flex h-full flex-col justify-between">
+                    <blockquote className="text-base leading-relaxed text-white/90">
+                      « {item.quote} »
+                    </blockquote>
+                    <figcaption className="mt-6 flex items-center gap-3 text-sm">
+                      <GlassIcon size="sm">
+                        <CheckCircle2 className="h-4 w-4 text-[#8f95ff]" />
+                      </GlassIcon>
+                      <div>
+                        <span className="font-semibold text-white">
+                          {item.author}
+                        </span>
+                        <span className="block text-xs text-white/85">
+                          {item.location}
+                        </span>
+                      </div>
+                    </figcaption>
+                  </figure>
+                </SpotlightCard>
               </Reveal>
             ))}
           </div>
