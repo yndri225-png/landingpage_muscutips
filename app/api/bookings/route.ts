@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { OFFERS_CONFIG, offerBookingSchema } from "@/lib/offers";
 import { saveBooking } from "@/lib/bookings-db";
+import { sendCoachEmail } from "@/lib/mailer";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
@@ -69,55 +70,51 @@ export async function POST(request: Request) {
 
     const offer = OFFERS_CONFIG[data.offerType];
 
-    // Enregistrement en base de données locale (data/bookings.json) avec le type d'assistance exact
-    const saved = saveBooking({
-      offerType: offer.slug,
-      offerName: offer.name,
-      offerPrice: offer.price,
-      nom: data.nom,
-      email: data.email,
-      pays: data.pays,
-      primaryQuestion: offer.primaryQuestionLabel,
-      primaryAnswer: data.primaryAnswer,
-      secondaryQuestion: offer.secondaryQuestionLabel,
-      secondaryAnswer: data.secondaryAnswer,
-      message: data.message,
-    });
-
-    // Notification e-mail optionnelle via Resend si configuré
-    const resendApiKey = process.env.RESEND_API_KEY;
-    const contactEmail = process.env.CONTACT_EMAIL;
-    const resendFromEmail =
-      process.env.RESEND_FROM_EMAIL ||
-      "MUSCUTIPS Coaching <onboarding@resend.dev>";
-
-    if (resendApiKey && contactEmail) {
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: resendFromEmail,
-          to: [contactEmail],
-          reply_to: data.email,
-          subject: `[${offer.name}] Nouvelle demande de ${data.nom}`,
-          text: [
-            `Type d'assistance : ${offer.name} (${offer.slug}) — ${offer.price}`,
-            `ID Base de données : ${saved.id}`,
-            `Nom : ${data.nom}`,
-            `E-mail : ${data.email}`,
-            `Pays : ${data.pays}`,
-            `${offer.primaryQuestionLabel} : ${data.primaryAnswer}`,
-            `${offer.secondaryQuestionLabel} : ${data.secondaryAnswer}`,
-            "",
-            "Message :",
-            data.message,
-          ].join("\n"),
-        }),
+    // Enregistrement en base de données (Supabase ou repli local) avec le type d'assistance exact
+    let saved;
+    try {
+      saved = await saveBooking({
+        offerType: offer.slug,
+        offerName: offer.name,
+        offerPrice: offer.price,
+        nom: data.nom,
+        email: data.email,
+        pays: data.pays,
+        primaryQuestion: offer.primaryQuestionLabel,
+        primaryAnswer: data.primaryAnswer,
+        secondaryQuestion: offer.secondaryQuestionLabel,
+        secondaryAnswer: data.secondaryAnswer,
+        message: data.message,
       });
+    } catch {
+      return NextResponse.json(
+        {
+          error:
+            "Impossible d'enregistrer votre demande pour le moment. Veuillez réessayer.",
+        },
+        { status: 503 }
+      );
     }
+
+    // Notification e-mail HTML + texte via Resend si configuré (non bloquant si absent)
+    await sendCoachEmail({
+      replyTo: data.email,
+      subject: `[${offer.name}] Nouvelle demande de ${data.nom}`,
+      title: `Nouvelle réservation — ${offer.name}`,
+      rows: [
+        {
+          label: "Type d'assistance",
+          value: `${offer.name} (${offer.slug}) — ${offer.price}`,
+        },
+        { label: "ID Supabase", value: saved.id },
+        { label: "Nom", value: data.nom },
+        { label: "E-mail", value: data.email },
+        { label: "Pays", value: data.pays },
+        { label: offer.primaryQuestionLabel, value: data.primaryAnswer },
+        { label: offer.secondaryQuestionLabel, value: data.secondaryAnswer },
+      ],
+      message: data.message,
+    }).catch(() => null);
 
     return NextResponse.json(
       {

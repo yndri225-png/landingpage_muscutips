@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { contactSchema } from "@/lib/contact-schema";
+import { sendCoachEmail } from "@/lib/mailer";
 
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const rateLimitStore = new Map<string, number[]>();
 
@@ -67,48 +68,31 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Lecture sécurisée des variables d'environnement
-    const resendApiKey = process.env.RESEND_API_KEY;
-    const contactEmail = process.env.CONTACT_EMAIL;
-    const resendFromEmail =
-      process.env.RESEND_FROM_EMAIL ||
-      "MUSCUTIPS Coaching <onboarding@resend.dev>";
+    // 3. Envoi sécurisé via Resend (HTML + Texte, timeout 8s)
+    const mailResult = await sendCoachEmail({
+      replyTo: email,
+      subject: `Nouvelle demande de coaching — ${nom}`,
+      title: "Nouvelle demande d'appel découverte",
+      rows: [
+        { label: "Nom", value: nom },
+        { label: "E-mail", value: email },
+        { label: "Pays", value: pays },
+        { label: "Accompagnement", value: offre },
+      ],
+      message,
+    });
 
-    if (!resendApiKey || !contactEmail) {
+    if (!mailResult.configured) {
       return NextResponse.json(
         {
           error:
-            "Le service d'envoi d'e-mail n'est pas encore configuré (variables d'environnement manquantes).",
+            "Le service d'envoi d'e-mail n'est pas encore configuré (ajoutez RESEND_API_KEY et CONTACT_EMAIL dans .env.local).",
         },
         { status: 503 }
       );
     }
 
-    // 4. Appel à l'API Resend
-    const resendResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: resendFromEmail,
-        to: [contactEmail],
-        reply_to: email,
-        subject: `Nouvelle demande de coaching — ${nom}`,
-        text: [
-          `Nom : ${nom}`,
-          `E-mail : ${email}`,
-          `Pays : ${pays}`,
-          `Accompagnement : ${offre}`,
-          "",
-          "Message :",
-          message,
-        ].join("\n"),
-      }),
-    });
-
-    if (!resendResponse.ok) {
+    if (!mailResult.sent) {
       return NextResponse.json(
         { error: "L'envoi via Resend a échoué. Veuillez réessayer plus tard." },
         { status: 502 }
