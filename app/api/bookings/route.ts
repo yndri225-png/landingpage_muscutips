@@ -71,7 +71,8 @@ export async function POST(request: Request) {
         scheduledSlot: data.scheduledSlot || undefined,
         message: data.message,
       });
-    } catch {
+    } catch (err) {
+      console.error("[bookings] Erreur sauvegarde :", err);
       return NextResponse.json(
         {
           error:

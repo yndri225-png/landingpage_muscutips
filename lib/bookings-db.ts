@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import type { OfferType } from "@/lib/offers";
 
@@ -22,6 +23,7 @@ export interface BookingRecord {
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const BOOKINGS_NDJSON = path.join(DATA_DIR, "bookings.ndjson");
+const TMP_BOOKINGS_NDJSON = path.join(os.tmpdir(), "muscutips-bookings.ndjson");
 
 // File d'attente asynchrone (mutex) pour garantir zéro perte ni corruption
 // même si 1 000 requêtes écrivent simultanément sur le repli local.
@@ -29,8 +31,19 @@ let writeQueue: Promise<void> = Promise.resolve();
 
 function enqueueLocalWrite(line: string, targetFile = BOOKINGS_NDJSON): Promise<void> {
   const next = writeQueue.then(async () => {
-    await fs.mkdir(path.dirname(targetFile), { recursive: true });
-    await fs.appendFile(targetFile, `${line}\n`, "utf-8");
+    try {
+      await fs.mkdir(path.dirname(targetFile), { recursive: true });
+      await fs.appendFile(targetFile, `${line}\n`, "utf-8");
+    } catch (err) {
+      // Sur Vercel/serverless, process.cwd() est en lecture seule (EROFS) :
+      // bascule automatique vers le dossier temporaire accessible en écriture.
+      if (targetFile !== TMP_BOOKINGS_NDJSON) {
+        await fs.mkdir(path.dirname(TMP_BOOKINGS_NDJSON), { recursive: true });
+        await fs.appendFile(TMP_BOOKINGS_NDJSON, `${line}\n`, "utf-8");
+        return;
+      }
+      throw err;
+    }
   });
   writeQueue = next.catch(() => {});
   return next;
@@ -61,8 +74,13 @@ export async function saveBooking(
     ...input,
   };
 
-  const supabaseUrl = process.env.SUPABASE_URL?.trim();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const supabaseUrl = (
+    process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
+  )?.trim();
+  const serviceRoleKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  )?.trim();
 
   if (supabaseUrl && serviceRoleKey && !options?.localFallbackFile) {
     try {
