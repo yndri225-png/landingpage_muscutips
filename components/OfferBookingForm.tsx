@@ -56,9 +56,13 @@ export function OfferBookingForm({
         nom: flattened.nom?.[0],
         email: flattened.email?.[0],
         message: flattened.message?.[0],
+        scheduledSlot: flattened.scheduledSlot?.[0],
       });
       setStatus("error");
-      setFeedback("Merci de vérifier les champs indiqués ci-dessous.");
+      setFeedback(
+        flattened.scheduledSlot?.[0] ||
+          "Merci de vérifier les champs indiqués ci-dessous."
+      );
       return;
     }
 
@@ -126,10 +130,28 @@ export function OfferBookingForm({
       </h2>
       <p className="mt-1.5 text-sm text-white/85">{offer.subtitle}</p>
 
-      {selectedSlot && (
+      {selectedSlot ? (
         <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#4a53ff]/50 bg-[#4a53ff]/20 px-4 py-3 text-xs font-medium text-white sm:text-sm">
           <CalendarCheck2 className="h-4 w-4 shrink-0 text-[#8f95ff]" />
           <span>Créneau sélectionné : {selectedSlot}</span>
+        </div>
+      ) : (
+        <div
+          className={`mt-4 flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-medium sm:text-sm ${
+            fieldErrors.scheduledSlot
+              ? "border-red-400/50 bg-red-500/20 text-red-100"
+              : "border-white/15 bg-white/5 text-white/75"
+          }`}
+        >
+          <CalendarCheck2
+            className={`h-4 w-4 shrink-0 ${
+              fieldErrors.scheduledSlot ? "text-red-300" : "text-[#8f95ff]"
+            }`}
+          />
+          <span>
+            {fieldErrors.scheduledSlot ||
+              "Créneau obligatoire : choisissez une date et une heure dans le calendrier."}
+          </span>
         </div>
       )}
 

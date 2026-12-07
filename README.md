@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MUSCUTIPS — Coaching de vie avec Awa
 
-## Getting Started
+Site vitrine et plateforme de prise de rendez-vous pour **Awa**, coach de vie certifiée basée à Abidjan (accompagnement en présentiel à Abidjan et en visioconférence pour la francophonie : Côte d'Ivoire, France, Canada).
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack technique
+
+- **Framework** : Next.js 16.5 (App Router) & React 19
+- **Langage** : TypeScript 5
+- **Styles & Animations** : Tailwind CSS v4, Framer Motion, Lucide Icons
+- **Validation** : Zod (partagée client & serveur)
+- **Base de données** : Supabase (avec repli local NDJSON résistant à la concurrence)
+- **E-mails** : Resend (notifications HTML + texte non bloquantes)
+
+---
+
+## Pages et routes principales
+
+- `/` — Accueil (section Héros cinétique, présentation des accompagnements, témoignages, appel à l'action)
+- `/a-propos` — Parcours, certification et approche d'Awa
+- `/accompagnements` — Détail des 3 formules d'accompagnement et de l'appel découverte offert
+- `/reserver` — Réservation d'un appel découverte offert (20 min) avec calendrier interactif
+- `/reserver/[offre]` — Formulaires dédiés par formule (`seance-clarte`, `programme-eclosion`, `accompagnement-transformation`) avec choix de créneau obligatoire
+- `/blog` & `/blog/[slug]` — Articles et ressources de coaching
+- `/contact` — Contact privé rapide via WhatsApp, Telegram, Facebook ou TikTok
+- `/mentions-legales` & `/politique-de-confidentialite` — Pages légales
+- `/sitemap.xml` & `/robots.txt` — Indexation SEO dynamique
+
+### Routes API
+
+- `POST /api/bookings` — Enregistrement des réservations par formule (validation Zod, honeypot anti-spam, rate limiting borné, sauvegarde Supabase/NDJSON, notification e-mail en arrière-plan)
+- `POST /api/contact` — Enregistrement et envoi de demande d'appel découverte
+
+---
+
+## Fonctionnalités clés
+
+- **Calendrier multi-fuseaux** : détection automatique du fuseau horaire ou sélection rapide (Abidjan, Paris, Montréal) et sélection obligatoire d'une date et d'un créneau avant l'envoi.
+- **Sécurité & montée en charge** :
+  - Protection anti-spam par champ *honeypot* caché.
+  - Limiteur de requêtes borné en mémoire (`BoundedRateLimiter`) pour éviter les fuites mémoire.
+  - File d'attente asynchrone + écriture atomique NDJSON en cas de repli local (testé sur 1 000 écritures simultanées).
+  - Envoi d'e-mail Resend exécuté en arrière-plan pour garantir une réponse API rapide.
+- **Responsive & accessibilité** : navigation desktop à effet cinétique et menu mobile compact figé, contrastes soignés, balises sémantiques et métadonnées OpenGraph / JSON-LD.
+
+---
+
+## Variables d'environnement
+
+Créez un fichier `.env.local` à la racine du dossier `muscutips` (ce fichier est ignoré par Git) :
+
+```env
+NEXT_PUBLIC_SITE_URL=https://votre-domaine.com
+
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+
+# Resend (envoi d'e-mails)
+RESEND_API_KEY=
+CONTACT_FROM_EMAIL=
+CONTACT_TO_EMAIL=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Installation et lancement en local
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cd muscutips
+npm install
+npm run dev
+```
 
-## Learn More
+Ouvrez ensuite [http://localhost:3000](http://localhost:3000).
 
-To learn more about Next.js, take a look at the following resources:
+### Scripts disponibles
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `npm run dev` — Lance le serveur de développement
+- `npm run build` — Compile l'application pour la production
+- `npm run start` — Démarre le serveur de production
+- `npm run lint` — Vérifie le code avec ESLint
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Déploiement
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Le projet est prêt pour un déploiement sur **Vercel** :
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Connectez ce dépôt GitHub sur Vercel (dossier racine : `muscutips` si le repo est à la racine, ou `.` si `muscutips` est le repo).
+2. Renseignez les variables d'environnement dans **Settings > Environment Variables**.
+3. Mettez à jour `NEXT_PUBLIC_SITE_URL` avec votre URL finale afin que `sitemap.xml` et `robots.txt` pointent vers le bon domaine.

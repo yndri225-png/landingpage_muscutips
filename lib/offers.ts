@@ -109,7 +109,14 @@ export const offerBookingSchema = z.object({
     .trim()
     .min(10, "Merci de détailler votre besoin (au moins 10 caractères).")
     .max(2000, "Le texte est trop long."),
-  scheduledSlot: z.string().trim().max(200).optional().default(""),
+  scheduledSlot: z
+    .string()
+    .trim()
+    .min(
+      5,
+      "Veuillez sélectionner une date et un créneau horaire dans le calendrier."
+    )
+    .max(200),
   website: z.string().optional().default(""),
 });
 

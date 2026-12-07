@@ -1,25 +1,9 @@
 import { NextResponse } from "next/server";
 import { contactSchema } from "@/lib/contact-schema";
 import { sendCoachEmail } from "@/lib/mailer";
+import { BoundedRateLimiter } from "@/lib/rate-limit";
 
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 5;
-const rateLimitStore = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const timestamps = rateLimitStore.get(ip) ?? [];
-  const recent = timestamps.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
-
-  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
-    rateLimitStore.set(ip, recent);
-    return true;
-  }
-
-  recent.push(now);
-  rateLimitStore.set(ip, recent);
-  return false;
-}
+const rateLimiter = new BoundedRateLimiter(10 * 60 * 1000, 5, 10_000);
 
 export async function POST(request: Request) {
   try {
@@ -29,7 +13,7 @@ export async function POST(request: Request) {
       request.headers.get("x-real-ip") ||
       "unknown";
 
-    if (isRateLimited(clientIp)) {
+    if (rateLimiter.isLimited(clientIp)) {
       return NextResponse.json(
         {
           error:

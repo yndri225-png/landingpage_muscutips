@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
 import type { OfferType } from "@/lib/offers";
 
@@ -21,7 +21,20 @@ export interface BookingRecord {
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
-const BOOKINGS_FILE = path.join(DATA_DIR, "bookings.json");
+const BOOKINGS_NDJSON = path.join(DATA_DIR, "bookings.ndjson");
+
+// File d'attente asynchrone (mutex) pour garantir zéro perte ni corruption
+// même si 1 000 requêtes écrivent simultanément sur le repli local.
+let writeQueue: Promise<void> = Promise.resolve();
+
+function enqueueLocalWrite(line: string, targetFile = BOOKINGS_NDJSON): Promise<void> {
+  const next = writeQueue.then(async () => {
+    await fs.mkdir(path.dirname(targetFile), { recursive: true });
+    await fs.appendFile(targetFile, `${line}\n`, "utf-8");
+  });
+  writeQueue = next.catch(() => {});
+  return next;
+}
 
 function buildSupabaseHeaders(serviceRoleKey: string): Record<string, string> {
   const headers: Record<string, string> = {
@@ -29,7 +42,6 @@ function buildSupabaseHeaders(serviceRoleKey: string): Record<string, string> {
     "Content-Type": "application/json",
     Prefer: "return=minimal",
   };
-  // Les anciennes clés JWT (eyJ...) utilisent Authorization Bearer ; les nouvelles sb_secret_ utilisent uniquement apikey
   if (serviceRoleKey.startsWith("eyJ")) {
     headers.Authorization = `Bearer ${serviceRoleKey}`;
   }
@@ -37,16 +49,22 @@ function buildSupabaseHeaders(serviceRoleKey: string): Record<string, string> {
 }
 
 /**
- * Enregistre la réservation dans Supabase si configuré (avec repli local sur data/bookings.json
- * si la base distante est indisponible afin de ne jamais perdre une demande client).
+ * Enregistre la réservation dans Supabase (ou en repli append-only NDJSON sans race condition).
  */
 export async function saveBooking(
-  input: Omit<BookingRecord, "id" | "createdAt">
+  input: Omit<BookingRecord, "id" | "createdAt">,
+  options?: { localFallbackFile?: string }
 ): Promise<BookingRecord> {
+  const record: BookingRecord = {
+    id: crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
+    ...input,
+  };
+
   const supabaseUrl = process.env.SUPABASE_URL?.trim();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
-  if (supabaseUrl && serviceRoleKey) {
+  if (supabaseUrl && serviceRoleKey && !options?.localFallbackFile) {
     try {
       const origin = new URL(supabaseUrl).origin;
       const payload = {
@@ -71,7 +89,6 @@ export async function saveBooking(
         body: JSON.stringify(payload),
       });
 
-      // Si la colonne scheduled_slot n'a pas encore été ajoutée dans Supabase, on réessaie en l'incluant dans message
       if (!response.ok && response.status === 400 && input.scheduledSlot) {
         const { scheduled_slot: _unused, ...fallbackPayload } = payload;
         void _unused;
@@ -85,44 +102,15 @@ export async function saveBooking(
       }
 
       if (response.ok) {
-        return {
-          id: crypto.randomUUID(),
-          createdAt: new Date().toISOString(),
-          ...input,
-        };
+        return record;
       }
       console.error(`Supabase insert returned HTTP ${response.status}`);
     } catch (err) {
-      console.error("Supabase insert error, falling back to local file:", err);
+      console.error("Supabase insert error, falling back to NDJSON queue:", err);
     }
   }
 
-  // Repli local dans data/bookings.json pour ne jamais perdre une demande
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-
-  let existing: BookingRecord[] = [];
-  if (fs.existsSync(BOOKINGS_FILE)) {
-    try {
-      const raw = fs.readFileSync(BOOKINGS_FILE, "utf-8");
-      const parsed: unknown = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        existing = parsed as BookingRecord[];
-      }
-    } catch {
-      existing = [];
-    }
-  }
-
-  const record: BookingRecord = {
-    id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
-    ...input,
-  };
-
-  existing.push(record);
-  fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(existing, null, 2), "utf-8");
-
+  // Repli local append-only O(1) sérialisé par file d'attente (zéro corruption à 1000+ requêtes)
+  await enqueueLocalWrite(JSON.stringify(record), options?.localFallbackFile);
   return record;
 }

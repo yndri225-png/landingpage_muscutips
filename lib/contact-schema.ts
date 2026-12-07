@@ -22,7 +22,14 @@ export const contactSchema = z.object({
     .trim()
     .min(10, "Votre message doit contenir au moins 10 caractères.")
     .max(2000, "Votre message ne doit pas dépasser 2000 caractères."),
-  scheduledSlot: z.string().trim().max(200).optional().default(""),
+  scheduledSlot: z
+    .string()
+    .trim()
+    .min(
+      5,
+      "Veuillez sélectionner une date et un créneau horaire dans le calendrier."
+    )
+    .max(200),
   /**
    * Champ "honeypot" (pot de miel) anti-spam :
    * caché pour les humains, mais souvent rempli automatiquement par les robots.

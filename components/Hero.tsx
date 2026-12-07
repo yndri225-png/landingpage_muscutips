@@ -24,7 +24,7 @@ const HEADLINE_WORDS = [
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative z-10 text-white">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8 lg:py-28">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-8 px-4 py-12 sm:gap-10 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8 lg:py-28">
         <div className="flex flex-col items-center text-center lg:col-span-8 lg:items-start lg:text-left">
           <motion.span
             initial={{ opacity: 0, y: 18, scale: 0.95 }}
@@ -42,7 +42,7 @@ export function Hero() {
           {/* Révélation cinétique mot par mot */}
           <h1
             id="hero-title"
-            className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:justify-start lg:text-6xl"
+            className="flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-white sm:gap-x-3 sm:text-5xl lg:justify-start lg:text-6xl"
           >
             {HEADLINE_WORDS.map((word, idx) => (
               <span key={word.text} className="inline-block overflow-hidden py-0.5">

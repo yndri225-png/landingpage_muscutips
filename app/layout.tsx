@@ -65,8 +65,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   };
 
   return (
-    <html lang="fr" className={`${spaceGrotesk.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-black font-sans text-white">
+    <html
+      lang="fr"
+      className={`${spaceGrotesk.variable} h-full overflow-x-clip antialiased`}
+    >
+      <body className="flex min-h-full flex-col overflow-x-clip bg-black font-sans text-white">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -81,7 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <MotionProvider>
           <Header />
-          <div id="main-content" className="flex-1">
+          <div id="main-content" className="flex-1 overflow-x-clip">
             {children}
           </div>
           <Footer />
